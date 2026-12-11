@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 contract AcademicCredentialsRegistry {
     
     // Credential lifecycle status
-    enum CredentialStatus { None, Valid, Revoked }
+    enum CredentialStatus { None, Valid, Suspended, Revoked }
 
     // Authorized university details
     struct University {
@@ -29,11 +29,24 @@ contract AcademicCredentialsRegistry {
     mapping(address => University) public universities;
     mapping(bytes32 => Credential) public credentials;
 
-    // Events
+    // Shared Custom Errors
+    error UnauthorizedAccess();
+    error InvalidAddress();
+    error InvalidInput();
+    error UniversityAlreadyAuthorized();
+    error UniversityNotAuthorized();
+    error CredentialAlreadyExists();
+    error CredentialNotFound();
+    error InvalidCredentialStatus();
+
+    // Shared Events
     event UniversityAuthorized(address indexed universityAddress, string name);
     event UniversityRemoved(address indexed universityAddress);
     event CredentialIssued(bytes32 indexed credentialId, address indexed issuer, bytes32 credentialHash);
     event CredentialRevoked(bytes32 indexed credentialId, address indexed issuer, uint256 revokedAt);
+    event CredentialSuspended(bytes32 indexed credentialId, address indexed issuer, uint256 suspendedAt);
+    event CredentialReinstated(bytes32 indexed credentialId, address indexed issuer, uint256 reinstatedAt);
+    event BatchCredentialsIssued(address indexed issuer, uint256 count);
 
     constructor() {
         admin = msg.sender;
