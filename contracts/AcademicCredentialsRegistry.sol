@@ -90,6 +90,26 @@ contract AcademicCredentialsRegistry {
         delete universities[universityAddress];
 
         emit UniversityRemoved(universityAddress);
+    }
+
+        // ===================== Credential Issuance  =====================
+
+    function issueCredential(bytes32 credentialId, bytes32 credentialHash)
+        external
+        onlyAuthorizedUniversity
+    {
+        if (credentialId == bytes32(0) || credentialHash == bytes32(0)) revert InvalidInput();
+        if (credentials[credentialId].status != CredentialStatus.None) revert CredentialAlreadyExists();
+
+        credentials[credentialId] = Credential({
+            credentialHash: credentialHash,
+            issuer: msg.sender,
+            issuedAt: block.timestamp,
+            revokedAt: 0,
+            status: CredentialStatus.Valid
+        });
+
+        emit CredentialIssued(credentialId, msg.sender, credentialHash);
     } 
 }
 
