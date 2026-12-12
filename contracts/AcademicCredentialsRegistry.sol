@@ -51,4 +51,45 @@ contract AcademicCredentialsRegistry {
     constructor() {
         admin = msg.sender;
     }
+
+       // ===================== Modifiers =====================
+
+    modifier onlyAdmin() {
+        if (msg.sender != admin) revert UnauthorizedAccess();
+        _;
+    }
+
+    modifier onlyAuthorizedUniversity() {
+        if (!universities[msg.sender].isAuthorized) revert UnauthorizedAccess();
+        _;
+    }
+
+    // ===================== Access Control =====================
+
+    function authorizeUniversity(address universityAddress, string calldata name)
+        external
+        onlyAdmin
+    {
+        if (universityAddress == address(0)) revert InvalidAddress();
+        if (bytes(name).length == 0) revert InvalidInput();
+        if (universities[universityAddress].isAuthorized) revert UniversityAlreadyAuthorized();
+
+        universities[universityAddress] = University({
+            name: name,
+            isAuthorized: true,
+            registeredAt: block.timestamp
+        });
+
+        emit UniversityAuthorized(universityAddress, name);
+    }
+
+    function removeUniversity(address universityAddress) external onlyAdmin {
+        if (universityAddress == address(0)) revert InvalidAddress();
+        if (!universities[universityAddress].isAuthorized) revert UniversityNotAuthorized();
+
+        delete universities[universityAddress];
+
+        emit UniversityRemoved(universityAddress);
+    } 
 }
+
