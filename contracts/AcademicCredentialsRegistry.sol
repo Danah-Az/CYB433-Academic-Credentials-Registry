@@ -111,5 +111,57 @@ contract AcademicCredentialsRegistry {
 
         emit CredentialIssued(credentialId, msg.sender, credentialHash);
     } 
+     // Credential Retrieval
+
+    function getCredential(bytes32 credentialId)
+        external
+        view
+        returns (Credential memory)
+    {
+        if (credentials[credentialId].status == CredentialStatus.None)
+            revert CredentialNotFound();
+
+        return credentials[credentialId];
+    }
+     // Credential Verification 
+
+    function verifyCredential(bytes32 credentialId, bytes32 credentialHash)
+        external
+        view
+        returns (bool)
+    {
+        Credential storage credential = credentials[credentialId];
+
+        return credential.status == CredentialStatus.Valid
+            && credential.credentialHash == credentialHash;
+    }
+
+        // Credential Revocation
+
+    function revokeCredential(bytes32 credentialId)
+        external
+        onlyAuthorizedUniversity
+    {
+        Credential storage credential = credentials[credentialId];
+
+        if (credential.status == CredentialStatus.None)
+            revert CredentialNotFound();
+
+        if (credential.issuer != msg.sender)
+            revert UnauthorizedAccess();
+
+        if (credential.status == CredentialStatus.Revoked)
+            revert InvalidCredentialStatus();
+
+        credential.status = CredentialStatus.Revoked;
+        credential.revokedAt = block.timestamp;
+
+        emit CredentialRevoked(
+            credentialId,
+            msg.sender,
+            credential.revokedAt
+        );
+    }
+
 }
 
