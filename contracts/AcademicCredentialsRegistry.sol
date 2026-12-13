@@ -24,6 +24,8 @@ contract AcademicCredentialsRegistry {
 
     // State variables
     address public admin;
+    address public pendingAdmin;
+    bool public paused;
 
     // Mappings
     mapping(address => University) public universities;
@@ -38,6 +40,9 @@ contract AcademicCredentialsRegistry {
     error CredentialAlreadyExists();
     error CredentialNotFound();
     error InvalidCredentialStatus();
+    error ContractPaused();
+    error AlreadyPaused();
+    error NotPaused();
 
     // Shared Events
     event UniversityAuthorized(address indexed universityAddress, string name);
@@ -47,12 +52,16 @@ contract AcademicCredentialsRegistry {
     event CredentialSuspended(bytes32 indexed credentialId, address indexed issuer, uint256 suspendedAt);
     event CredentialReinstated(bytes32 indexed credentialId, address indexed issuer, uint256 reinstatedAt);
     event BatchCredentialsIssued(address indexed issuer, uint256 count);
+    event AdminTransferStarted(address indexed currentAdmin, address indexed pendingAdmin);
+    event AdminTransferred(address indexed previousAdmin, address indexed newAdmin);
+    event Paused(address indexed by);
+    event Unpaused(address indexed by);
 
     constructor() {
         admin = msg.sender;
     }
 
-       // ===================== Modifiers =====================
+    // ===================== Modifiers =====================
 
     modifier onlyAdmin() {
         if (msg.sender != admin) revert UnauthorizedAccess();
@@ -61,6 +70,11 @@ contract AcademicCredentialsRegistry {
 
     modifier onlyAuthorizedUniversity() {
         if (!universities[msg.sender].isAuthorized) revert UnauthorizedAccess();
+        _;
+    }
+
+    modifier whenNotPaused() {
+        if (paused) revert ContractPaused();
         _;
     }
 
@@ -92,11 +106,12 @@ contract AcademicCredentialsRegistry {
         emit UniversityRemoved(universityAddress);
     }
 
-        // ===================== Credential Issuance  =====================
+    // ===================== Credential Issuance  =====================
 
     function issueCredential(bytes32 credentialId, bytes32 credentialHash)
         external
         onlyAuthorizedUniversity
+        whenNotPaused
     {
         if (credentialId == bytes32(0) || credentialHash == bytes32(0)) revert InvalidInput();
         if (credentials[credentialId].status != CredentialStatus.None) revert CredentialAlreadyExists();
@@ -112,7 +127,7 @@ contract AcademicCredentialsRegistry {
         emit CredentialIssued(credentialId, msg.sender, credentialHash);
     } 
 
-     // Credential Retrieval
+    // Credential Retrieval
 
     function getCredential(bytes32 credentialId)
         external
@@ -124,7 +139,8 @@ contract AcademicCredentialsRegistry {
 
         return credentials[credentialId];
     }
-     // Credential Verification 
+
+    // Credential Verification 
 
     function verifyCredential(bytes32 credentialId, bytes32 credentialHash)
         external
@@ -137,7 +153,7 @@ contract AcademicCredentialsRegistry {
             && credential.credentialHash == credentialHash;
     }
 
-        // Credential Revocation
+    // Credential Revocation
 
     function revokeCredential(bytes32 credentialId)
         external
@@ -177,7 +193,7 @@ contract AcademicCredentialsRegistry {
     }
 
     //Reinstate Credential
-    function reinstateCredential(bytes32 credentialId) external onlyAuthorizedUniversity {
+    function reinstateCredential(bytes32 credentialId) external onlyAuthorizedUniversity whenNotPaused {
         
         Credential storage cred = credentials[credentialId];
         if (cred.status == CredentialStatus.None) revert CredentialNotFound();
@@ -189,5 +205,44 @@ contract AcademicCredentialsRegistry {
 
     }
 
-}
+    // ===================== Security =====================
 
+    //Transfer Admin (Step 1)
+    function transferAdmin(address newAdmin) external onlyAdmin {
+        if (newAdmin == address(0)) revert InvalidAddress();
+
+        pendingAdmin = newAdmin;
+
+        emit AdminTransferStarted(msg.sender, newAdmin);
+    }
+
+    //Accept Admin (Step 2)
+    function acceptAdmin() external {
+        if (msg.sender != pendingAdmin) revert UnauthorizedAccess();
+
+        address previousAdmin = admin;
+        admin = msg.sender;
+        pendingAdmin = address(0);
+
+        emit AdminTransferred(previousAdmin, msg.sender);
+    }
+
+    //Pause Contract
+    function pause() external onlyAdmin {
+        if (paused) revert AlreadyPaused();
+
+        paused = true;
+
+        emit Paused(msg.sender);
+    }
+
+    //Unpause Contract
+    function unpause() external onlyAdmin {
+        if (!paused) revert NotPaused();
+
+        paused = false;
+
+        emit Unpaused(msg.sender);
+    }
+
+}
