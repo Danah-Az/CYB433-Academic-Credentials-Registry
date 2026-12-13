@@ -17,8 +17,8 @@ contract AcademicCredentialsRegistry {
     struct Credential {
         bytes32 credentialHash;
         address issuer;
-        uint256 issuedAt;
-        uint256 revokedAt;
+        uint40 issuedAt;
+        uint40 revokedAt;
         CredentialStatus status;
     }
 
@@ -119,7 +119,7 @@ contract AcademicCredentialsRegistry {
         credentials[credentialId] = Credential({
             credentialHash: credentialHash,
             issuer: msg.sender,
-            issuedAt: block.timestamp,
+           issuedAt: uint40(block.timestamp),
             revokedAt: 0,
             status: CredentialStatus.Valid
         });
@@ -127,6 +127,36 @@ contract AcademicCredentialsRegistry {
         emit CredentialIssued(credentialId, msg.sender, credentialHash);
     } 
 
+  // ===================== Batch Issuance =====================
+
+    uint256 public constant MAX_BATCH_SIZE = 50;
+
+    function batchIssueCredentials(bytes32[] calldata credentialIds, bytes32[] calldata credentialHashes)
+        external
+        onlyAuthorizedUniversity
+        whenNotPaused
+    {
+        if (credentialIds.length == 0) revert InvalidInput();
+        if (credentialIds.length > MAX_BATCH_SIZE) revert InvalidInput();
+        if (credentialIds.length != credentialHashes.length) revert InvalidInput();
+
+        for (uint256 i = 0; i < credentialIds.length; i++) {
+            if (credentialIds[i] == bytes32(0) || credentialHashes[i] == bytes32(0)) revert InvalidInput();
+            if (credentials[credentialIds[i]].status != CredentialStatus.None) revert CredentialAlreadyExists();
+
+            credentials[credentialIds[i]] = Credential({
+                credentialHash: credentialHashes[i],
+                issuer: msg.sender,
+                issuedAt: uint40(block.timestamp),
+                revokedAt: 0,
+                status: CredentialStatus.Valid
+            });
+
+            emit CredentialIssued(credentialIds[i], msg.sender, credentialHashes[i]);
+        }
+
+        emit BatchCredentialsIssued(msg.sender, credentialIds.length);
+    }
     // Credential Retrieval
 
     function getCredential(bytes32 credentialId)
@@ -171,7 +201,7 @@ contract AcademicCredentialsRegistry {
             revert InvalidCredentialStatus();
 
         credential.status = CredentialStatus.Revoked;
-        credential.revokedAt = block.timestamp;
+        credential.revokedAt = uint40(block.timestamp);
 
         emit CredentialRevoked(
             credentialId,
