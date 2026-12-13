@@ -17,8 +17,8 @@ contract AcademicCredentialsRegistry {
     struct Credential {
         bytes32 credentialHash;
         address issuer;
-        uint256 issuedAt;
-        uint256 revokedAt;
+        uint40 issuedAt;
+        uint40 revokedAt;
         CredentialStatus status;
     }
 
@@ -119,7 +119,7 @@ contract AcademicCredentialsRegistry {
         credentials[credentialId] = Credential({
             credentialHash: credentialHash,
             issuer: msg.sender,
-            issuedAt: block.timestamp,
+           issuedAt: uint40(block.timestamp),
             revokedAt: 0,
             status: CredentialStatus.Valid
         });
@@ -128,11 +128,11 @@ contract AcademicCredentialsRegistry {
     } 
 
   // ===================== Batch Issuance =====================
-  
+
     uint256 public constant MAX_BATCH_SIZE = 50;
 
-    function batchIssueCredentials(bytes32[] memory credentialIds, bytes32[] memory credentialHashes)
-        public
+    function batchIssueCredentials(bytes32[] calldata credentialIds, bytes32[] calldata credentialHashes)
+        external
         onlyAuthorizedUniversity
         whenNotPaused
     {
@@ -147,7 +147,7 @@ contract AcademicCredentialsRegistry {
             credentials[credentialIds[i]] = Credential({
                 credentialHash: credentialHashes[i],
                 issuer: msg.sender,
-                issuedAt: block.timestamp,
+                issuedAt: uint40(block.timestamp),
                 revokedAt: 0,
                 status: CredentialStatus.Valid
             });
@@ -201,7 +201,7 @@ contract AcademicCredentialsRegistry {
             revert InvalidCredentialStatus();
 
         credential.status = CredentialStatus.Revoked;
-        credential.revokedAt = block.timestamp;
+        credential.revokedAt = uint40(block.timestamp);
 
         emit CredentialRevoked(
             credentialId,
