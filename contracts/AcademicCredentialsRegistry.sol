@@ -91,5 +91,30 @@ contract AcademicCredentialsRegistry {
 
         emit UniversityRemoved(universityAddress);
     } 
+
+    //Suspend Credential
+    function suspendCredential(bytes32 credentialId) external onlyAuthorizedUniversity {
+    
+        Credential storage cred = credentials[credentialId];
+        if (cred.status == CredentialStatus.None) revert CredentialNotFound();
+        if (cred.status != CredentialStatus.Valid) revert InvalidCredentialStatus();
+        if (cred.issuer != msg.sender) revert UnauthorizedAccess();
+
+        cred.status = CredentialStatus.Suspended;
+        emit CredentialSuspended(credentialId, msg.sender, block.timestamp);
+    }
+
+    //Reinstate Credential
+    function reinstateCredential(bytes32 credentialId) external onlyAuthorizedUniversity {
+        
+        Credential storage cred = credentials[credentialId];
+        if (cred.status == CredentialStatus.None) revert CredentialNotFound();
+        if (cred.status != CredentialStatus.Suspended) revert InvalidCredentialStatus();
+        if (cred.issuer != msg.sender) revert UnauthorizedAccess();
+       
+        cred.status = CredentialStatus.Valid;
+        emit CredentialReinstated(credentialId, msg.sender, block.timestamp);
+    }
+
 }
 
