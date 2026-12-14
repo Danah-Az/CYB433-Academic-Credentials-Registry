@@ -1,16 +1,16 @@
 # Academic Credentials Registry (CYB433 Project)
 
-A decentralized Ethereum smart contract system designed to issue, verify, and revoke official university degrees while preserving graduate privacy.
+A decentralized Ethereum smart contract system designed to issue, verify, suspend, reinstate, and revoke official university degrees while preserving graduate privacy.
 
 ## Group Members
-- **Student 1:** [Danah Abdulaziz Alhejaili] — [4453310] (System Architecture & Project Setup)
-- **Student 2:** [Dana Mohammed Aljehani] — [4456451] (Access Control)
-- **Student 3:** [Mona Mustafa Alshaikh] — [4450824] (Credential Issuance)
-- **Student 4:** [Anjad Dhaifallah Alsuhaymi] — [4455116] (Credential Verification & Revocation)
-- **Student 5:** [Anfal Basim Barri] — [4455123] (Unit Testing & Coverage)
-- **Student 6:** [Aram Nayyaf Alruwaythi] — [4453447] (Security Auditing)
-- **Student 7:** [Rinas Mohammed Aljehani] — [4453921] (Gas Optimization)
-- **Student 8:** [Alaa Hassan Alqulayti] — [4455238] (Deployment & Verification)
+- **Student 1:** Danah Abdulaziz Alhejaili — 4453310 (Project Setup, Core Data Structures & System Architecture)
+- **Student 2:** Dana Mohammed Aljehani — 4456451 (Access Control, University Management & Matrix)
+- **Student 3:** Mona Mustafa Alshaikh — 4450824 (Credential Issuance, Privacy Design & Architecture Diagram)
+- **Student 4:** Anjad Dhaifallah Alsuhaymi — 4455116 (Verification, Revocation & Industry Analysis)
+- **Student 5:** Anfal Basim Barri — 4455123 (Credential Suspension/Reinstatement, Test Integration & Coverage)
+- **Student 6:** Aram Nayyaf Alruwaythi — 4453447 (Security Controls, Slither Audit & Ownable2Step/Pausable)
+- **Student 7:** Rinas Mohammed Aljehani — 4453921 (Batch Issuance & Gas Optimization)
+- **Student 8:** Alaa Hassan Alqulayti — 4455238 (Sepolia Deployment, Scripts & Verification)
 
 ## Deployment Details
 - **Network:** Ethereum Sepolia Testnet
