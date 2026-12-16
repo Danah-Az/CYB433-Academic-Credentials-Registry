@@ -1,4 +1,4 @@
-# Academic Credentials Registry (CYB433 Project)
+﻿# Academic Credentials Registry (CYB433 Project)
 
 A decentralized Ethereum smart contract system designed to issue, verify, suspend, reinstate, and revoke official university degrees while preserving graduate privacy.
 
