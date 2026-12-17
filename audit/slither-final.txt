@@ -5,14 +5,9 @@ Problem executing hardhat: ◇ injected env (0) from .env
 
 'npx hardhat compile --force' running (wd: /home/aram/CYB433-Academic-Credentials-Registry)
 INFO:Detectors:
-Detector: incorrect-equality
-AcademicCredentialsRegistry.getCredential(bytes32) (contracts/AcademicCredentialsRegistry.sol#162-171) uses a dangerous strict equality:
-	- credentials[credentialId].status == CredentialStatus.None (contracts/AcademicCredentialsRegistry.sol#167)
-Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
-INFO:Detectors:
 Detector: timestamp
 AcademicCredentialsRegistry.getCredential(bytes32) (contracts/AcademicCredentialsRegistry.sol#162-171) uses timestamp for comparisons
 	Dangerous comparisons:
-	- credentials[credentialId].status == CredentialStatus.None (contracts/AcademicCredentialsRegistry.sol#167)
+	- uint8(credentials[credentialId].status) < 1 (contracts/AcademicCredentialsRegistry.sol#167)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
-INFO:Slither:. analyzed (1 contracts with 102 detectors), 2 result(s) found
+INFO:Slither:. analyzed (1 contracts with 102 detectors), 1 result(s) found

@@ -164,7 +164,7 @@ contract AcademicCredentialsRegistry {
         view
         returns (Credential memory)
     {
-        if (credentials[credentialId].status == CredentialStatus.None)
+        if (uint8(credentials[credentialId].status) < 1)
             revert CredentialNotFound();
 
         return credentials[credentialId];
